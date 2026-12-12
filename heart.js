@@ -301,7 +301,7 @@ let pointerX = 0, pointerY = 0;
 
 function setView(horizontal, vertical, distance = targetDistance) {
   targetYaw = horizontal;
-  targetPitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, vertical));
+  targetPitch = vertical;
   targetDistance = distance;
   cameraDirty = true;
   if (motionPreference.matches || scenePausedAt !== null) { stepCamera(1); drawHeart(); }
@@ -349,7 +349,9 @@ stage.addEventListener('wheel', event => {
 }, {passive: false});
 
 function resetView() {
+  // Wrap only on reset so dragging across full turns stays continuous.
   yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+  pitch = Math.atan2(Math.sin(pitch), Math.cos(pitch));
   setView(0, 0, defaultCameraDistance);
 }
 stage.addEventListener('dblclick', resetView);
