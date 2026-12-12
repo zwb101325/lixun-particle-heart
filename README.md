@@ -3,11 +3,11 @@
 <p align="center">灵感来自《点燃我，温暖你》。把一句话写进会跳动的 3D 粒子爱心。</p>
 
 <p align="center">
-  <a href="https://zwb101325.github.io/Lighter_and_Princess_Heart_Code/"><strong>在线体验 ↗</strong></a>　·　<a href="#换一句话">换一句话</a>　·　<a href="#拆开看四层粒子">粒子图层</a>　·　<a href="#本地运行">本地运行</a>
+  <a href="https://zwb101325.github.io/lixun-particle-heart/"><strong>在线体验 ↗</strong></a>　·　<a href="#换一句话">换一句话</a>　·　<a href="#拆开看四层粒子">粒子图层</a>　·　<a href="#本地运行">本地运行</a>
 </p>
 
 <p align="center">
-  <a href="https://zwb101325.github.io/Lighter_and_Princess_Heart_Code/">
+  <a href="https://zwb101325.github.io/lixun-particle-heart/">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="images/heart-still.png">
       <img src="images/heartbeat.gif" width="880" alt="红色粒子爱心随心跳收放，转向两侧时能看到心形的厚度和中央的 LOVE">
@@ -53,8 +53,8 @@
 项目使用原生 HTML、CSS 和 JavaScript，无需安装前端依赖。安装 Git 和 Python 3 后，在终端运行以下命令。
 
 ```bash
-git clone https://github.com/zwb101325/Lighter_and_Princess_Heart_Code.git
-cd Lighter_and_Princess_Heart_Code
+git clone https://github.com/zwb101325/lixun-particle-heart.git
+cd lixun-particle-heart
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
