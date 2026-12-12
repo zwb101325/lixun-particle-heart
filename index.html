@@ -10,9 +10,9 @@
   <link rel="stylesheet" href="style.css?v=center-color-minus">
   <script src="beat-sample.js?v=shaker-tail-100ms" defer></script>
   <script src="particle-cloud.js?v=sinusoidal-text" defer></script>
-  <script src="heart.js?v=text-scale-150" defer></script>
-  <script src="floating-dust.js?v=linked-dust-layer" defer></script>
-  <script src="player.js?v=music-on-by-default" defer></script>
+  <script src="heart.js?v=reset-all-settings" defer></script>
+  <script src="floating-dust.js?v=reset-all-settings" defer></script>
+  <script src="player.js?v=reset-all-settings" defer></script>
 </head>
 <body>
   <main class="stage" aria-label="粒子爱心">
@@ -42,7 +42,7 @@
     <button id="open-settings" class="round-control" type="button" popovertarget="settings-menu" aria-controls="settings-menu" aria-label="设置" data-tip="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" d="M0 0h24v24H0V0z"/><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
   </div>
 
-  <section popover id="settings-menu" class="settings" aria-label="设置">
+  <form popover id="settings-menu" class="settings" aria-label="设置" autocomplete="off">
     <fieldset class="settings-group">
       <legend>爱心颜色</legend>
       <div id="color-list"></div>
@@ -116,8 +116,6 @@
       <input id="particle-size" type="range" min="1" max="3" step="0.1" value="1.8">
       <label for="particle-roundness">颗粒圆角 <output id="roundness-value" for="particle-roundness" aria-hidden="true">50%</output></label>
       <input id="particle-roundness" type="range" min="0" max="100" step="1" value="50">
-      <button id="reset-parameters" class="reset-button" type="button">重置参数</button>
-      <button id="reset-view" class="reset-button" type="button">重置视图</button>
     </div>
     <div class="settings-group audio-row">
       <label class="group-title" for="heartbeat">跳动音效</label>
@@ -154,7 +152,10 @@
       <input id="upload" type="file" accept="audio/*,.mp3,.wav,.ogg,.opus,.m4a,.aac,.flac,.webm" multiple hidden>
       <p class="feedback" id="upload-message" role="status" hidden></p>
     </div>
-  </section>
+    <div class="settings-group heart-controls">
+      <button id="reset-parameters" class="reset-button" type="button" title="将所有设置恢复为初始默认值">重置参数</button>
+    </div>
+  </form>
   <div id="music-bank" hidden>
     <audio id="bgm" preload="auto" src="audio/爱人错过.mp3"></audio>
     <audio id="bgm-alternate" preload="auto" src="audio/打火机.mp3"></audio>

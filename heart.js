@@ -1,5 +1,6 @@
 const heartCanvas = document.querySelector('#heart');
 const particleHeart = createParticleHeart(heartCanvas);
+const settingsMenu = document.querySelector('#settings-menu');
 const fullTurn = 2 * Math.PI;
 const tempoInput = document.querySelector('#tempo');
 const amplitudeInput = document.querySelector('#amplitude');
@@ -352,13 +353,6 @@ function resetView() {
   setView(0, 0, defaultCameraDistance);
 }
 stage.addEventListener('dblclick', resetView);
-document.querySelector('#reset-view').addEventListener('click', resetView);
-document.querySelector('#reset-parameters').addEventListener('click', () => {
-  for (const slider of [tempoInput, amplitudeInput, countInput, grainInput, roundnessInput]) {
-    slider.value = slider.defaultValue;
-    slider.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-});
 
 function updateGrainSize() {
   const size = grainInput.valueAsNumber;
@@ -430,9 +424,9 @@ const colorList = document.querySelector('#color-list');
 const rowTemplate = document.querySelector('#color-row');
 const colorListKey = 'particle-heart-color-list';
 const colorFormat = /^#[0-9a-f]{6}$/i;
+const defaultColors = ['#ff321e', '#ff6469', '#ff96b4'];
 
 function loadColorList() {
-  const defaults = ['#ff321e', '#ff6469', '#ff96b4'];
   let legacyColors;
   try {
     const legacyKeys = ['particle-heart-color', 'particle-heart-color-end'];
@@ -440,20 +434,20 @@ function loadColorList() {
       const saved = localStorage.getItem(key);
       if (!colorFormat.test(saved)) return;
       // Older saved gradients have only a start and an end color.
-      legacyColors ??= [defaults[0], defaults[defaults.length - 1]];
+      legacyColors ??= [defaultColors[0], defaultColors[defaultColors.length - 1]];
       legacyColors[index] = saved;
     });
     const savedList = JSON.parse(localStorage.getItem(colorListKey));
     if (Array.isArray(savedList) && savedList.length &&
         savedList.every(hex => typeof hex === 'string' && colorFormat.test(hex))) return savedList;
   } catch { /* Fall back to the previous colors if the list is unavailable. */ }
-  return legacyColors ?? defaults;
+  return legacyColors ?? defaultColors;
 }
 
 function colorStop(hex) {
   return { hex: hex.toLowerCase(), rgb: hex.slice(1).match(/../g).map(pair => parseInt(pair, 16)) };
 }
-const colorStops = loadColorList().map(colorStop);
+let colorStops = loadColorList().map(colorStop);
 const periodInput = document.querySelector('#color-period');
 const periodOutput = document.querySelector('#color-period-value');
 const periodKey = 'particle-heart-color-period';
@@ -461,8 +455,7 @@ try {
   const saved = Number(localStorage.getItem(periodKey));
   if (saved >= Number(periodInput.min) && saved <= Number(periodInput.max)) periodInput.value = saved;
 } catch { /* The default works without storage. */ }
-let periodMs = periodInput.valueAsNumber * 1000;
-let colorEpoch = performance.now();
+let periodMs, colorEpoch;
 let lastTint = '';
 
 function colorPhase(now) {
@@ -543,8 +536,6 @@ function appendColorRow(stop) {
   colorList.append(row);
 }
 
-colorStops.forEach(appendColorRow);
-labelColorRows();
 document.querySelector('#add-color').addEventListener('click', () => {
   const last = colorStops[colorStops.length - 1].hex;
   const next = (palette.findIndex(([, hex]) => hex === last) + 1) % palette.length;
@@ -561,7 +552,6 @@ function showPeriod() {
   periodOutput.value = label;
   periodInput.setAttribute('aria-valuetext', label);
 }
-showPeriod();
 periodInput.addEventListener('input', () => {
   const now = scenePausedAt ?? performance.now(), phase = colorPhase(now);
   periodMs = periodInput.valueAsNumber * 1000;
@@ -585,14 +575,14 @@ function applyHeartSettings() {
 textInput.parentElement.addEventListener('click', () => textInput.focus());
 const rangeKey = 'particle-heart-show-text-range';
 try { rangeToggle.checked = localStorage.getItem(rangeKey) === 'true'; } catch { /* Storage is optional. */ }
-textRange.toggleAttribute('hidden', !rangeToggle.checked);
 rangeToggle.addEventListener('change', () => {
   textRange.toggleAttribute('hidden', !rangeToggle.checked);
   drawHeart();
   try { localStorage.setItem(rangeKey, String(rangeToggle.checked)); } catch { /* Keep the session choice. */ }
 });
 
-for (const toggle of document.querySelectorAll('.particle-layers [data-layer]')) {
+const layerToggles = document.querySelectorAll('.particle-layers [data-layer]');
+for (const toggle of layerToggles) {
   const layer = toggle.dataset.layer;
   const key = 'particle-heart-' + toggle.id;
   try {
@@ -600,7 +590,6 @@ for (const toggle of document.querySelectorAll('.particle-layers [data-layer]'))
     if (saved === null && ['outline', 'edge', 'center'].includes(layer)) saved = localStorage.getItem('particle-heart-show-body');
     toggle.checked = saved !== 'false';
   } catch { /* Keep the visible default. */ }
-  particleHeart.setLayerVisible(layer, toggle.checked);
   toggle.addEventListener('change', () => {
     particleHeart.setLayerVisible(layer, toggle.checked);
     if (toggle === textToggle) updateHeartLabel();
@@ -663,9 +652,37 @@ function updateAmplitude() {
   amplitudeInput.setAttribute('aria-valuetext', label);
   drawHeart();
 }
-updateAmplitude();
-updateText();
-applyHeartSettings();
+
+function applyAllHeartSettings() {
+  colorList.replaceChildren();
+  colorStops.forEach(appendColorRow);
+  labelColorRows();
+  periodMs = periodInput.valueAsNumber * 1000;
+  colorEpoch = scenePausedAt ?? performance.now();
+  showPeriod();
+  textRange.toggleAttribute('hidden', !rangeToggle.checked);
+  for (const toggle of layerToggles) {
+    particleHeart.setLayerVisible(toggle.dataset.layer, toggle.checked);
+  }
+  updateAmplitude();
+  updateText();
+  applyHeartSettings();
+}
+applyAllHeartSettings();
+
+document.querySelector('#reset-parameters').addEventListener('click', () => {
+  settingsMenu.reset();
+  try {
+    // Include legacy preferences so they cannot be restored on the next visit.
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('particle-heart-')) localStorage.removeItem(key);
+    }
+  } catch { /* Reset the current session even when storage is unavailable. */ }
+  colorStops = defaultColors.map(colorStop);
+  applyAllHeartSettings();
+  // The native reset event fires before the controls have their default values.
+  settingsMenu.dispatchEvent(new Event('settingsreset'));
+});
 
 motionPreference.addEventListener('change', updateMotion);
 document.addEventListener('visibilitychange', updateMotion);

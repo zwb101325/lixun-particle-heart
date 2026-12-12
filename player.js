@@ -6,7 +6,6 @@ const beatVolumeOutput = document.querySelector('#heartbeat-volume-value');
 const muteButton = document.querySelector('#mute');
 const volumeButton = document.querySelector('#volume-button');
 const volumePanel = document.querySelector('#volume-panel');
-const settingsMenu = document.querySelector('#settings-menu');
 const beatToggle = document.querySelector('#heartbeat');
 const beatTone = document.querySelector('#heartbeat-tone');
 const beatMessage = document.querySelector('#heartbeat-message');
@@ -59,6 +58,7 @@ function bindVolumeSlider(input, key, apply) {
     apply();
   }
   update();
+  settingsMenu.addEventListener('settingsreset', update);
   input.addEventListener('input', () => {
     update();
     try { localStorage.setItem(key, input.value); } catch { /* Keep the session level. */ }
@@ -193,16 +193,19 @@ async function playMusic() {
   }
 }
 
+function setActiveTrack(id) {
+  if (activeTrackId === id) return;
+  music.pause();
+  if (music.currentTime > 0 && !music.error) music.currentTime = 0;
+  activeTrackId = id;
+  const track = tracks.get(id);
+  music = track.audio ?? uploadAudio;
+  if (track.local && music.src !== track.url) music.src = track.url;
+  applyMusicVolume();
+}
+
 function selectTrack(id) {
-  if (activeTrackId !== id) {
-    music.pause();
-    if (music.currentTime > 0 && !music.error) music.currentTime = 0;
-    activeTrackId = id;
-    const track = tracks.get(id);
-    music = track.audio ?? uploadAudio;
-    if (track.local && music.src !== track.url) music.src = track.url;
-    applyMusicVolume();
-  }
+  setActiveTrack(id);
   if (playbackRequested || waitingForGesture) void playMusic();
   else updatePlayer('idle');
 }
@@ -315,6 +318,26 @@ uploadInput.addEventListener('change', () => {
   showMessage(uploadMessage, `已添加 ${addedIds.length} 首音乐。${skipped ? `另有 ${skipped} 个文件无法添加。` : ''}`);
   failedTracks.clear();
   selectTrack(addedIds[0]);
+});
+
+settingsMenu.addEventListener('settingsreset', () => {
+  updateHeartbeat();
+  setActiveTrack(trackSelect.value);
+  if (uploadAudio.hasAttribute('src')) {
+    uploadAudio.removeAttribute('src');
+    uploadAudio.load();
+  }
+  for (const option of Array.from(trackSelect.options)) {
+    const track = tracks.get(option.value);
+    if (!track?.local) continue;
+    URL.revokeObjectURL(track.url);
+    tracks.delete(option.value);
+    option.remove();
+  }
+  uploadNumber = 0;
+  showMessage(uploadMessage, '');
+  failedTracks.clear();
+  syncMusicPlayback();
 });
 
 // Some browsers require a user gesture before the first audible playback.

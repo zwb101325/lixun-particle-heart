@@ -44,6 +44,10 @@
   }
 
   slider.addEventListener('input', update);
+  toggle.form.addEventListener('settingsreset', () => {
+    preference = null;
+    update();
+  });
   toggle.addEventListener('change', () => {
     preference = toggle.checked;
     try { localStorage.setItem(key, String(preference)); } catch { /* Keep the session choice. */ }
