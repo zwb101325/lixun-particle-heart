@@ -9,8 +9,8 @@
 <p align="center">
   <a href="https://zwb101325.github.io/Lighter_and_Princess_Heart_Code/">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/heart-still.png">
-      <img src="docs/images/heartbeat.gif" width="880" alt="红色粒子爱心随心跳收放，转向两侧时能看到心形的厚度和中央的 LOVE">
+      <source media="(prefers-reduced-motion: reduce)" srcset="images/heart-still.png">
+      <img src="images/heartbeat.gif" width="880" alt="红色粒子爱心随心跳收放，转向两侧时能看到心形的厚度和中央的 LOVE">
     </picture>
   </a>
 </p>
@@ -23,7 +23,7 @@
 
 | 珊瑚红 · `#FF5152` | 薰衣草紫 · `#B785FF` | 冰川蓝 · `#5BE0F7` |
 | :---: | :---: | :---: |
-| ![珊瑚红爱心，分两行写着点燃我和温暖你](docs/images/coral.png) | ![薰衣草紫爱心，中央是连笔的 Love](docs/images/lavender.png) | ![冰川蓝爱心，中央是数字 520](docs/images/ice.png) |
+| ![珊瑚红爱心，分两行写着点燃我和温暖你](images/coral.png) | ![薰衣草紫爱心，中央是连笔的 Love](images/lavender.png) | ![冰川蓝爱心，中央是数字 520](images/ice.png) |
 | 点燃我<br>温暖你 | Love | 520 |
 | 马善政毛笔体 · 圆角 50% | Pacifico · 圆角 100% | Georgia · 圆角 0% |
 
@@ -37,7 +37,7 @@
 
 | 基础轮廓 | 边缘扩散 | 中心扩散 | 外层光晕 |
 | :---: | :---: | :---: | :---: |
-| ![粒子勾勒出心形边线](docs/images/outline.png) | ![紧贴轮廓的密集粒子带](docs/images/edge.png) | ![沿心形表面向中央逐渐稀疏的粒子](docs/images/center.png) | ![围绕心形外缘的独立点云](docs/images/halo.png) |
+| ![粒子勾勒出心形边线](images/outline.png) | ![紧贴轮廓的密集粒子带](images/edge.png) | ![沿心形表面向中央逐渐稀疏的粒子](images/center.png) | ![围绕心形外缘的独立点云](images/halo.png) |
 | 勾出心形边线 | 让轮廓更饱满 | 越靠近中心越稀疏 | 随主体扩张向内靠拢 |
 
 试着只打开「基础轮廓」和「外层光晕」，把跳动速度调到 **50 次/分**。你会看到轮廓向外撑开时，光晕往里收，轮廓收缩时，光晕又散开。「底部粒子」和「中间文字」也可以单独开关。
